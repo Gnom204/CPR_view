@@ -1,4 +1,3 @@
-
 <!doctype html>
 <html lang="ru">
 <head>
@@ -1418,9 +1417,11 @@ class MapStorage extends Map{
 const accounts=demoStorage('localStorage'),session=demoStorage('sessionStorage');
 const accountPrefix='rr-account:';
 const sessionKey='rr-session';
+const demoPilot={id:'CPR-DEMO0001',nickname:'Пилот'};
 function currentUser(){
  try{
   const email=session.getItem(sessionKey);
+  if(email===':demo:')return demoPilot;
   return email?JSON.parse(accounts.getItem(accountPrefix+email)):null;
  }catch{return null}
 }
@@ -1456,7 +1457,7 @@ function authPage(reg){
  <label class="field">Пароль<input type="password" name="password" required ${reg?'minlength="8" autocomplete="new-password" placeholder="Минимум 8 символов"':'autocomplete="current-password"'}></label>
  ${reg?'<label class="field">Повтори пароль<input type="password" name="confirm" required autocomplete="new-password"></label>':''}
  <div class="formerr" role="alert"></div><button class="btn">${reg?'Создать аккаунт':'Войти'}</button></form>
- <p>${reg?'Уже есть аккаунт? <a href="#login">Войти</a>':'Впервые здесь? <a href="#register">Создать аккаунт</a>'}</p><p class="small muted">${accounts instanceof MapStorage?'В этом режиме аккаунт действует до перезагрузки страницы.':'Демо в этом браузере.'} Используй тестовую почту и отдельный пароль.</p></section>`;
+ <p><button type="button" class="btn alt" data-action="demo">Открыть демо без регистрации</button></p><p>${reg?'Уже есть аккаунт? <a href="#login">Войти</a>':'Впервые здесь? <a href="#register">Создать аккаунт</a>'}</p><p class="small muted">${accounts instanceof MapStorage?'В этом режиме аккаунт действует до перезагрузки страницы.':'Демо в этом браузере.'} Используй тестовую почту и отдельный пароль.</p></section>`;
 }
 async function authenticate(form){
  if(form.querySelector('button').disabled)return;
@@ -1643,6 +1644,10 @@ document.addEventListener('click',ev=>{
  const target=ev.target.closest('button');
  if(target?.form?.id==='authform'){ev.preventDefault();authenticate(target.form);return}
  if(!target)return;
+ if(target.dataset.action==='demo'){
+  session.setItem(sessionKey,':demo:');
+  user=demoPilot;state=load();location.hash='home';render(true);return;
+ }
  const {arg}=route(), c=courses.find(x=>x.id===arg)||courses[0], e=events.find(x=>x.id===arg)||events[0];
  if(target.dataset.part){controller(target.dataset.part);return}
  if(target.dataset.buy){
